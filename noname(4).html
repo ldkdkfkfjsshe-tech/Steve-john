@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steve John — Call of Duty Mods</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #050505 0%, #1a0a0a 50%, #0a0505 100%);
+            background-attachment: fixed;
+            color: #fff;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* WELCOME POPUP */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+        }
+        .popup-box {
+            background: linear-gradient(160deg, #1a1514, #0f0d0c);
+            padding: 45px 35px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255,42,69,0.35);
+            border: 2px solid #ff2a45;
+            max-width: 420px;
+            width: 90%;
+            animation: popIn 0.5s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.75) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .popup-box h1 {
+            color: #ff2a45;
+            margin-bottom: 12px;
+            font-size: 30px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .popup-box p {
+            font-size: 17px;
+            margin-bottom: 30px;
+            color: #ddd;
+            line-height: 1.6;
+        }
+        .enter-btn {
+            background: linear-gradient(90deg, #ff2a45, #c4122a);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(255,42,69,0.4);
+        }
+        .enter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(255,42,69,0.6);
+            background: linear-gradient(90deg, #ff4d6d, #ff2a45);
+        }
+
+        /* Main Content Hidden Until Popup Closes */
+        #mainContent {
+            display: none;
+        }
+
+        /* Header */
+        .main-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .main-header h1 {
+            font-size: 28px;
+            color: #ff2a45;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .main-header p {
+            font-size: 14px;
+            color: #ccc;
+        }
+        .sub-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #ff4d6d;
+            margin: 15px 0 25px;
+            text-transform: uppercase;
+        }
+
+        /* Section Cards */
+        .section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,42,69,0.2);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(6px);
+        }
+        .section-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ff2a45;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .section-desc {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .unavailable {
+            color: #ff6b6b;
+            font-weight: 600;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* Price Grid */
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .price-item {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+        .price-item:hover:not(.disabled) {
+            background: rgba(255,42,69,0.15);
+            border-color: #ff2a45;
+            transform: translateY(-3px);
+        }
+        .price-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .duration {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #ddd;
+        }
+        .price {
+            font-size: 17px;
+            font-weight: 800;
+            color: #ff4d6d;
+        }
+
+        /* Download Section */
+        .download-grid {
+            display: grid;
+            gap: 12px;
+        }
+        .download-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,42,69,0.15);
+            border-radius: 10px;
+            padding: 15px 20px;
+            transition: 0.3s;
+        }
+        .download-item:hover {
+            background: rgba(255,42,69,0.12);
+            border-color: #ff2a45;
+        }
+        .download-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        .download-btn {
+            background: #ff2a45;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .download-btn:hover {
+            background: #ff4d6d;
+            transform: scale(1.05);
+        }
+
+        /* Info & Footer */
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0;
+            text-align: center;
+            font-size: 14px;
+            color: #ccc;
+        }
+        .info-row span {
+            color: #ff4d6d;
+            font-weight: 600;
+        }
+        .contact-box {
+            background: rgba(255,42,69,0.08);
+            border: 1px solid #ff2a45;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+        }
+        .contact-box h3 {
+            color: #ff2a45;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .gcash {
+            margin: 10px 0;
+            font-size: 15px;
+        }
+        .gcash strong {
+            color: #ff2a45;
+        }
+        .refund-note {
+            color: #ff6b6b;
+            font-weight: 600;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .telegram-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #4cc9ff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .telegram-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WELCOME POPUP -->
+    <div id="welcomePopup" class="popup-overlay">
+        <div class="popup-box">
+            <h1>HELLO!</h1>
+            <p>Welcome to Call of Duty Mods<br>by Steve John</p>
+            <button class="enter-btn" onclick="closePopup()">CLICK HERE TO ENTER</button>
+        </div>
+    </div>
+
+    <!-- MAIN SITE CONTENT -->
+    <div id="mainContent">
+        <header class="main-header">
+            <h1>Steve John — CODM Mods</h1>
+            <p>Main Menu — Tap any price to open order page automatically</p>
+        </header>
+
+        <h2 class="sub-title">Premium CODM Mod Hub</h2>
+
+        <!-- CALL OF DUTY MOD DOWNLOADS -->
+        <div class="section">
+            <h3 class="section-title">📥 CODM MOD DOWNLOADS</h3>
+            <p class="section-desc">Free & premium mod files available for direct download via MediaFire</p>
+            <div class="download-grid">
+                <div class="download-item">
+                    <span class="download-name">CODM Mod Menu v2.5 (Free)</span>
+                    <a href="https://www.mediafire.com/file/example1/codm-modmenu.apk" target="_blank" class="download-btn">Download</a>
+                </div>
+                <div class="download-item">
+                    <span class="download-name">CODM Container v1.6.56</span>
+                    <a href="https://www.mediafire.com/file/example2/codm-container.apk" target="_blank" class="download-btn">Download</a>
+                </div>
+                <div class="download-item">
+                    <span class="download-name">CODM Lite Injector</span>
+                    <a href="https://www.mediafire.com/file/example3/codm-injector.apk" target="_blank" class="download-btn">Download</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEVE JOHN LOADER -->
+        <div class="section">
+            <h3 class="section-title">STEVE JOHN LOADER</h3>
+            <p class="section-desc"><strong>SUPPORTED ROOT DEVICE</strong><br>This variant is root support and can be directly executed on original CODM.</p>
+            <div class="price-grid">
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">03 Days</div>
+                    <div class="price">₱70</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">07 Days</div>
+                    <div class="price">₱150</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">14 Days</div>
+                    <div class="price">₱200</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">31 Days</div>
+                    <div class="price">₱300</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Season</div>
+                    <div class="price">₱400</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Lifetime</div>
+                    <div class="price">₱800</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEVE JOHN MOD/CONTAINER -->
+        <div class="section">
+            <h3 class="section-title">STEVE JOHN MOD/CONTAINER</h3>
+            <p class="section-desc"><strong>MOD APK AND CONTAINER</strong><br>Mod is APK while container does not need you to delete original CODM APK.</p>
+            <div class="price-grid">
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">03 Days</div>
+                    <div class="price">₱90</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">07 Days</div>
+                    <div class="price">₱200</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">14 Days</div>
+                    <div class="price">₱280</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">31 Days</div>
+                    <div class="price">₱380</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Season</div>
+                    <div class="price">₱500</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Lifetime</div>
+                    <div class="price">₱1,000</div>
+                </div>
+            </div>
+            <div class="unavailable">Unavailable</div>
+        </div>
+
+        <!-- STEVE JOHN INJECTOR -->
+        <div class="section">
+            <h3 class="section-title">STEVE JOHN INJECTOR [ CODM ]</h3>
+            <p class="section-desc"><strong>Affordable [ need virtual ]</strong><br>This variant is friendly budget.</p>
+            <div class="price-grid">
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">03 Days</div>
+                    <div class="price">₱70</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">07 Days</div>
+                    <div class="price">₱100</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">14 Days</div>
+                    <div class="price">₱130</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">31 Days</div>
+                    <div class="price">₱200</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Season</div>
+                    <div class="price">₱300</div>
+                </div>
+                <div class="price-item" onclick="openTelegram()">
+                    <div class="duration">Lifetime</div>
+                    <div class="price">₱500</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-row">
+            <div>Developer / Owner: <span>Steve John</span></div>
+            <div>System: <span>Online</span></div>
+            <div>Avg. response: <span>3 min</span></div>
+            <div>Clients: <span>1K+</span></div>
+            <div>Uptime: <span>99%</span></div>
+            <div>Rating: <span>4.9★</span></div>
+        </div>
+
+        <!-- Contact & Payment -->
+        <div class="contact-box">
+            <h3>START ORDER</h3>
+            <p>SEND PAYMENT HERE</p>
+            <div class="gcash">09754250115 — <strong>Copy</strong></div>
+            <div class="gcash">GCASH NAME: <strong>RH•A B.</strong></div>
+            <p style="font-size:13px; color:#aaa; margin-top:8px;">SAVE QR CODE</p>
+            <div class="refund-note">STRICTLY NO REFUND.</div>
+            <p>Status: Awaiting Promo Code</p>
+            <a href="https://t.me/sixty9mod" target="_blank" class="telegram-link">📩 Telegram: @sixty9mod</a>
+            <br>
+            <a href="https://t.me/Ezekielhax" target="_blank" class="telegram-link">👥 Official Group</a>
+        </div>
+    </div>
+
+    <script>
+        // Close Popup & Show Site
+        function closePopup() {
+            document.getElementById('welcomePopup').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        // Open Telegram
+        function openTelegram() {
+            window.open('https://t.me/sixty9mod', '_blank');
+        }
+    </script>
+
+</body>
+</html>
